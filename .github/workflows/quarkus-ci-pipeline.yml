@@ -136,7 +136,7 @@ jobs:
           name: Sboms
           path: ${{ inputs.path }}/build/reports/sbom/
           retention-days: 7
-          if-no-files-found: fail
+          if-no-files-found: error
 
   unit-test:
     name: Unit Tests
