@@ -52,6 +52,7 @@ jobs:
         id: check-sbom
         run: |
           ./gradlew tasks --all > tasks.txt 2>&1 || true
+          cat tasks.txt
           if grep -qE '^generateSbom\b' tasks.txt; then
             echo "Generate sbom task found."
             echo "generates_sboms=true" >> "$GITHUB_OUTPUT"
