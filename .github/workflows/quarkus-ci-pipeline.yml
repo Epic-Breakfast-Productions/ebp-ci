@@ -33,6 +33,28 @@ on:
         type: number
 
 jobs:
+
+  
+  check-capabilities:
+    name: Checks how this app behaves
+    runs-on: ubuntu-latest
+    outputs:
+      generates_sboms: ${{ steps.check-sbom.outputs.generates_sboms }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Setup runner
+        uses: Epic-Breakfast-Productions/ebp-ci/.github/actions/setup-quarkus-runner@main
+        with:
+          java-version: ${{ inputs.java-version }}
+          cache-read-only: false
+      - name: Detect if project generates sboms
+        id: check-sbom
+        run: |
+          chmod +x gradlew
+          ./gradlew tasks --all > tasks.txt 2>&1 || true
+          grep -qE '^generateSbom\b'          tasks.txt && echo "generates_sboms=true" >> "$GITHUB_OUTPUT"          || echo "generates_sboms=false" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build
     runs-on: ubuntu-latest
@@ -67,6 +89,41 @@ jobs:
         # which means -x test alone does not prevent integration tests from running via check.
         run: ./gradlew build -x test -x quarkusIntTest
 
+    
+  generate-sboms:
+    name: Generate Sboms
+    runs-on: ubuntu-latest
+    needs:
+     - check-capabilities
+     - build
+    if: needs.check-capabilities.outputs.generates_sboms == 'true'
+    permissions:
+      checks: write
+      pull-requests: write
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup runner
+        uses: Epic-Breakfast-Productions/ebp-ci/.github/actions/setup-quarkus-runner@main
+        with:
+          java-version: ${{ inputs.java-version }}
+          cache-read-only: true
+
+      - name: Generate Sboms
+        working-directory: ${{ inputs.path }}
+        # quarkus-jacoco generates its report automatically during the test run;
+        # jacocoTestReport is explicitly disabled in build.gradle so we don't call it.
+        run: ./gradlew generateSbom
+      - name: Archive Sboms
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Sboms
+          path: ${{ inputs.path }}/build/reports/sbom/
+          retention-days: 7
+          if-no-files-found: fail
 
   unit-test:
     name: Unit Tests
