@@ -50,6 +50,7 @@ jobs:
           cache-read-only: false
       - name: Detect if project generates sboms
         id: check-sbom
+        working-directory: ${{ inputs.path }}
         run: |
           ./gradlew tasks --all > tasks.txt 2>&1 || true
           cat tasks.txt
