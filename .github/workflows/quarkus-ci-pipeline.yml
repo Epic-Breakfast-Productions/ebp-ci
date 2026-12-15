@@ -123,6 +123,12 @@ jobs:
         # quarkus-jacoco generates its report automatically during the test run;
         # jacocoTestReport is explicitly disabled in build.gradle so we don't call it.
         run: ./gradlew generateSbom
+      
+      - name: check Sboms
+        working-directory: ${{ inputs.path }}
+        # quarkus-jacoco generates its report automatically during the test run;
+        # jacocoTestReport is explicitly disabled in build.gradle so we don't call it.
+        run: tree ./build/reports/sbom/
       - name: Archive Sboms
         uses: actions/upload-artifact@v7
         if: always()
