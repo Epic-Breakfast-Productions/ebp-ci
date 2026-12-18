@@ -46,6 +46,7 @@ jobs:
         uses: awalsh128/cache-apt-pkgs-action@latest
         with:
           packages: ${{ inputs.install-system-packages }}
+          empty_packages_behavior: ignore
           version: 1.0
   
   check-capabilities:
