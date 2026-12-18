@@ -48,6 +48,7 @@ jobs:
           packages: ${{ inputs.install-system-packages }}
           empty_packages_behavior: ignore
           version: 1.0
+          debug: true
   
   check-capabilities:
     name: Checks how this app behaves
@@ -175,6 +176,7 @@ jobs:
           packages: ${{ inputs.install-system-packages }}
           empty_packages_behavior: ignore
           version: 1.0
+          debug: true
       - name: Harden runner
         uses: step-security/harden-runner@fa2e9d605c4eeb9fcad4c99c224cee0c6c7f3594
         with:
