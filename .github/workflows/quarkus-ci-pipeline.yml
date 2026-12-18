@@ -42,7 +42,7 @@ jobs:
     name: Install Packages on Runner
     runs-on: ubuntu-latest
     steps:
-      - name: Cache apt packages
+      - name: Install & Cache apt packages
         uses: awalsh128/cache-apt-pkgs-action@latest
         with:
           packages: ${{ inputs.install-system-packages }}
@@ -79,7 +79,15 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    needs:
+     - install-runner-packages
     steps:
+      - name: Load Cached apt packages
+        uses: awalsh128/cache-apt-pkgs-action@latest
+        with:
+          packages: ${{ inputs.install-system-packages }}
+          empty_packages_behavior: ignore
+          version: 1.0
       - name: Harden runner
         uses: step-security/harden-runner@fa2e9d605c4eeb9fcad4c99c224cee0c6c7f3594
         with:
@@ -161,6 +169,12 @@ jobs:
       pull-requests: write
       contents: read
     steps:
+      - name: Load Cached apt packages
+        uses: awalsh128/cache-apt-pkgs-action@latest
+        with:
+          packages: ${{ inputs.install-system-packages }}
+          empty_packages_behavior: ignore
+          version: 1.0
       - name: Harden runner
         uses: step-security/harden-runner@fa2e9d605c4eeb9fcad4c99c224cee0c6c7f3594
         with:
@@ -251,6 +265,12 @@ jobs:
       pull-requests: write
       contents: read
     steps:
+      - name: Load Cached apt packages
+        uses: awalsh128/cache-apt-pkgs-action@latest
+        with:
+          packages: ${{ inputs.install-system-packages }}
+          empty_packages_behavior: ignore
+          version: 1.0
       - name: Harden runner
         uses: step-security/harden-runner@fa2e9d605c4eeb9fcad4c99c224cee0c6c7f3594
         with:
