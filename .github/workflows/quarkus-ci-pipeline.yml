@@ -31,9 +31,22 @@ on:
         description: 'Minimum JaCoCo line coverage percentage for changed files (0-100)'
         default: 80
         type: number
+      install-system-packages:
+        description: 'Packages to install on the runner to build or test the project. Space-separated list of APT packages.'
+        default: ''
+        type: string
 
 jobs:
 
+  install-runner-packages:
+    name: Install Packages on Runner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cache apt packages
+        uses: awalsh128/cache-apt-pkgs-action@latest
+        with:
+          packages: ${{ inputs.install-system-packages }}
+          version: 1.0
   
   check-capabilities:
     name: Checks how this app behaves
